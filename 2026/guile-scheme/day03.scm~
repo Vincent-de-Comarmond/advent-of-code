@@ -1,0 +1,7 @@
+(define-module (day03)
+  #:use-module (common-utils)
+  #:use-module (ice-9 match)
+  #:use-module (ice-9 textual-ports)
+  #:use-module (srfi srfi-1)
+  #:export (part1
+	    part2))

@@ -20,27 +20,44 @@
 	'())))
 
 
-(define (report results)
-  (let* ((n (length results))
-	 (_min (/ (apply min results) 1e9))
-	 (_mean (/ (apply + results) (* 1e9 n)))
-	 (_max (/ (apply max results) 1e9)))
-    (format #t "~10@a ~10@a ~10@a ~10@a~%" "Number" "Min" "Mean" "Max")
-    (format #t "~10@a ~10@a ~10@a ~10@a~%" n _min _mean _max)))
+(define* (profile-report results #:optional (first #t))
+  (if (not (null? results))
+      (let ((row (car results)))
+	(if first
+	    (format #t "~10@a ~20@a ~10@a ~10@a ~10@a ~10@a~%" "Puzzle" "Result" "Number" "Min" "Mean" "Max"))
+	(format #t "~10@a ~20@a ~10@a ~10,2e ~10,2e ~10,2e~%"
+		(list-ref row 0)
+		(list-ref row 1)
+		(list-ref row 2)
+		(list-ref row 3)
+		(list-ref row 4)
+		(list-ref row 5))
+	(profile-report (cdr results) #f))))
+
+
+(define* (simple-report results #:optional (first #t))
+  (if (not (null? results))
+      (let ((row (car results)))
+	(if first
+	    (format #t "~10@a ~20@a~%" "Puzzle" "Result"))
+	(format #t "~10@a ~20@a~%" (car row) (cadr row))
+	(simple-report (cdr results) #f))))
 
 
 (define* (profile-me func #:key (n 25) (accum '()))
-  (let ((t0 (get-internal-run-time)))
+  (let* ((t0 (get-internal-run-time))
+	 (result (func))
+	 (dt (- (get-internal-run-time) t0))
+	 (stats (cons dt accum))
+	 (num (length stats))
+	 (div internal-time-units-per-second))
     (if (= n 1)
-	(begin
-	  (let ((result (func)))
-	    (report (cons (- (get-internal-run-time) t0) accum))
-	    result))
-	(begin
-	  (func)
-	  (profile-me func
-		      #:n (- n 1)
-		      #:accum (cons (- (get-internal-run-time) t0) accum))))))
+	(list result 
+	      num
+	      (/ (apply min stats) div)
+	      (/ (apply + stats) div num)
+	      (/ (apply max stats) div))
+	(profile-me func #:n (1- n) #:accum stats))))
 
 
 (define (get-day-module n)
@@ -53,11 +70,13 @@
 
 
 (define* (run-day-part day-part #:optional (profile? #f))
-  (format #t "Running: day-part: ~s; profiling: ~s~%" day-part profile?)
-  (let ((func (get-part (car day-part) (cadr day-part))))
+  ;; (format #t "Running: day-part: ~s; profiling: ~s~%" day-part profile?)
+  (let* ((day (car day-part))
+	 (part (cadr day-part))
+	 (func (get-part day part)))
     (if profile?
-	(format #t "~s~%" (profile-me func))
-	(format #t "~s~%" (func)))))
+	(cons (format #f "~d.~d" day part) (profile-me func))
+	(list (format #f "~d.~d" day part) (func)))))
 
 
 (define (main args)
@@ -65,9 +84,12 @@
 	 (profile? (member "--profile" real-args))
 	 (func (λ (d) (run-day-part d profile?)))
 	 (day-parts (if (member "--all" real-args)
-			(map to-day-parts (list "1.1"))
-			(remove null? (map to-day-parts real-args)))))
-    (map func day-parts)))
+			(map to-day-parts (list "1.1" "1.2" "2.1" "2.2"))
+			(remove null? (map to-day-parts real-args))))
+	 (results (map func day-parts)))
+    (if profile?
+	(profile-report results)
+	(simple-report results))))
 
 
 (main (command-line))

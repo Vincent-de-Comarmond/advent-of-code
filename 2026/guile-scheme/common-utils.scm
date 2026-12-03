@@ -1,5 +1,4 @@
 (define-module (common-utils)
-  #:use-module (ice-9 ftw)
   #:export (get-input-filepath
 	    +input-dir+
 	    +sep+))
