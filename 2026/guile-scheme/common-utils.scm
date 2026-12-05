@@ -3,7 +3,8 @@
 	    +input-dir+
 	    +sep+
 	    cache
-	    divisors))
+	    divisors
+	    table-size))
 
 
 (define +sep+ file-name-separator-string)

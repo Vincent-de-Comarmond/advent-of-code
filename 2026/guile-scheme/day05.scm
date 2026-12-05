@@ -8,19 +8,6 @@
 	    part2))
 
 
-
-(define +file-path+
-  (get-input-filepath "day05.txt"))
-
-
-(define +input+
-  (call-with-input-file +file-path+
-    (λ (port) (string-split 
-	       (string-delete (λ (c) (member c '(#\[ #\] #\newline)))
-			      (get-string-all port))
-	       #\space))))
-
-
 (define (digit->char n)
   (integer->char (+ n (char->integer #\0))))
 
@@ -46,19 +33,55 @@
 	       (string->number (string-map func (format #f "~d" in)))))))))
 
 
-(define (apply-all funcs value)
-  (map (λ (f) (f value)) funcs))
+(define +file-path+
+  (get-input-filepath "day05.txt"))
 
 
-(define (solve-part-1 input)
-  (let* ((func-list (map make-function +input+))
-	 (press (λ (val) (apply-all func-list val)))
-	 (press1 (delete-duplicates (append-map press '(0))))
-	 (press2 (delete-duplicates (append-map press press1)))
-	 (press3 (delete-duplicates (append-map press press2)))
+(define +input+
+  (call-with-input-file +file-path+
+    (λ (port) (string-split 
+	       (string-delete (λ (c) (member c '(#\[ #\] #\newline)))
+			      (get-string-all port))
+	       #\space))))
+
+
+(define +functions+
+  (map make-function +input+))
+
+
+(define (apply-non-cached value)
+  (map (λ (f) (f value)) +functions+))
+
+
+(define apply-all (cache apply-non-cached))
+
+
+(define (solve-part-1)
+  (let* ((press1 (delete-duplicates (append-map apply-all '(0))))
+	 (press2 (delete-duplicates (append-map apply-all press1)))
+	 (press3 (delete-duplicates (append-map apply-all press2)))
 	 (soln (delete-duplicates (append '(0) press1 press2 press3))))
     (apply + soln)))
 
 (define (part1)
-  (solve-part-1 +input+))
+  (solve-part-1))
 ;; 18957 is the right answer for part1
+
+
+(define (solve-part-2 seen-table start-count)
+  (let ((keys (hash-map->list (λ (k v) k) seen-table)))
+    (for-each (λ (k) (for-each
+		      (λ (v) (if (< v 10000) (hash-set! seen-table v #t)))
+		      (apply-all k)))
+	      keys)
+    (let ((end-count (table-size seen-table)))
+      (if (= start-count end-count)
+	  (apply + (hash-map->list (λ (k v) k) seen-table))
+	  (solve-part-2 seen-table end-count)))))
+
+
+(define (part2)
+  (let ((seen-table (make-hash-table)))
+    (hash-set! seen-table 0 #t)
+    (solve-part-2 seen-table 1)))
+;; 40767683 is the right answer for part 2
