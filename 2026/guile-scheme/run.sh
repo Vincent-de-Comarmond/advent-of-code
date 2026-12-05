@@ -87,6 +87,7 @@
 			(map to-day-parts (list "1.1" "1.2"
 						"2.1" "2.2"
 						"3.1" "3.2"
+						"4.1" "4.2"
 						"5.1" "5.2"))
 			(remove null? (map to-day-parts real-args))))
 	 (results (map func day-parts)))

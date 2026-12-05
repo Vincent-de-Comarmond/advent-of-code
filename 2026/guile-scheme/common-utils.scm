@@ -1,10 +1,12 @@
 (define-module (common-utils)
+  #:use-module (ice-9 hash-table)
   #:export (get-input-filepath
 	    +input-dir+
 	    +sep+
 	    cache
 	    divisors
-	    table-size))
+	    table-size
+	    print-table))
 
 
 (define +sep+ file-name-separator-string)
@@ -44,5 +46,10 @@
 
 (define divisors (cache divisors-raw))
 
+
 (define (table-size table)
   (hash-count (const #t) table))
+
+
+(define (print-table table)
+  (hash-for-each (λ (k v) (format #t "~a -> ~a~%" k v)) table))
