@@ -66,7 +66,7 @@
 				   (lower-2 (cons (- x1 dy) (+ y1 dx))))
 			(if (and (member lower-1 rest) (member lower-2 rest))
 			    (set! squares (1+ squares)))))
-		    other))
+		    geq-x))
 	(count-angled-squares other (+ total squares)))))
 
 (define (part2)

@@ -43,21 +43,30 @@
 
 
 (define (rescale A b target-idx best-idx)
-  (let ((C '())
-	(d '())
-	(indexes (iota (length A)))
-	(highest (list-ref (list-ref A best-idx) target-idx)))
-    (map (λ (i x)
-	   (let* ((leader (list-ref (list-ref A i) target-idx))
-		  (row-mapper (λ (idx row)
-				))
+  (let* ((C '())
+	 (d '())
+	 (indexes (iota (length A)))
+	 (best-row (list-ref A best-idx))
+	 (best-val (list-ref b best-idx))
+	 (highest (list-ref best-row target-idx)))
+    (map (λ (idx row val)
+	   (let* ((leader (list-ref row target-idx))
+		  (new-row (if (= idx best-idx)
+			       (map (λ (x) (/ x highest)) row)
+			       (map (λ (x y) (- x (* y (/ leader highest)))) row best-row)))
+		  (new-val (if (= idx best-idx)
+			       (/ val best-val)
+			       (- val (* val best-val)))
+
 
 		  )
+
 	    
 
 	    )) 
 	 indexes
-	 A)
+	 A
+	 b)
 
 
     ))

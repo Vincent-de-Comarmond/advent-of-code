@@ -84,7 +84,7 @@
 	 (profile? (member "--profile" real-args))
 	 (func (λ (d) (run-day-part d profile?)))
 	 (day-parts (if (member "--all" real-args)
-			(map to-day-parts (list "1.1" "1.2" "2.1" "2.2"))
+			(map to-day-parts (list "1.1" "1.2" "2.1" "2.2" "3.1" "3.2"))
 			(remove null? (map to-day-parts real-args))))
 	 (results (map func day-parts)))
     (if profile?
