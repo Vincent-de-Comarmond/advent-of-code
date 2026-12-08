@@ -1,12 +1,15 @@
 (define-module (common-utils)
   #:use-module (ice-9 hash-table)
+  #:use-module (ice-9 textual-ports)
   #:export (get-input-filepath
 	    +input-dir+
 	    +sep+
 	    cache
 	    divisors
-	    table-size
-	    print-table))
+	    hash-copy
+	    port->lines
+	    print-table
+	    table-size))
 
 
 (define +sep+ file-name-separator-string)
@@ -17,9 +20,15 @@
 				   +sep+
 				   "inputs"))
 
+
 (define (get-input-filepath filename)
   (string-append +input-dir+ +sep+ filename))
 
+
+(define (port->lines port)
+  (string-split (string-trim-both (get-string-all port)
+				  #\newline)
+		#\newline))
 
 (define (divisors-raw number)
   (if (= 1 number) '(1)
@@ -53,3 +62,8 @@
 
 (define (print-table table)
   (hash-for-each (λ (k v) (format #t "~a -> ~a~%" k v)) table))
+
+(define (hash-copy table)
+  (let ((copy (make-hash-table)))
+    (hash-for-each (λ (k v) (hash-set! copy k v)) table)
+    copy))

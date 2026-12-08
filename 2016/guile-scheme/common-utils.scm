@@ -1,6 +1,7 @@
 (define-module (common-utils)
   #:use-module (ice-9 ftw)
   #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-11)
   #:export (get-input-filepath
 	    +input-dir+
 	    +sep+))
@@ -56,43 +57,25 @@
 			       (map (λ (x y) (- x (* y (/ leader highest)))) row best-row)))
 		  (new-val (if (= idx best-idx)
 			       (/ val best-val)
-			       (- val (* val best-val)))
+			       (- val (* val best-val)))))
+	     (set! C (cons new-row C))
+	     (set! d (cons new-val d))
+	     (format #t "~a ~a ~%" C d)
+
+	     ))
+	   indexes
+	   A
+	   b)
+    (values (reverse C) (reverse d))))
 
 
-		  )
-
-	    
-
-	    )) 
-	 indexes
-	 A
-	 b)
-
-
-    ))
-
-
-(define* (solve-system A b #:optional index 0)
+(define* (solve-system A b #:optional (index 0))
   (if (not (= 1 (list-ref (list-ref A index) index)))
       (let* ((col (map (λ (row) (list-ref row index)) A))
-	     (sub (sublist (col (1+ index))))
-	     (best-idx (+ index (list-index sub (apply max sub))))
-	     
-
-
-	     )
-	
-
-	)
-      
-
-
-      )
-  
-
-  (if (= (list-ref (list-ref A index) index) 0)
-      
-      
-
-
-      ))
+	     (sub (sublist col (1+ index) (length col)))
+	     (best-idx (+ index (list-index sub (apply max sub)))))
+	(let-values (((C d) (rescale A b index best-idx)))
+	  (solve-system C d (1+ index))))
+      (if (<= (length b) index)
+	  (values A b)
+	  (solve-system A b (1+ index)))))
