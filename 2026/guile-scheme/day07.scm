@@ -7,7 +7,6 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
   #:use-module (srfi srfi-13)
-  ;; #:use-module (system vm trap-state)
   #:export (part1
 	    part2))
 
@@ -20,7 +19,6 @@
 
 (define +test-input+ (get-instructions (get-input-filepath "day07a.txt")))
 (define +full-input+ (get-instructions (get-input-filepath "day07.txt")))
-
 
 
 (define (extract-numbers input-string)

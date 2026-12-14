@@ -2,12 +2,14 @@
   #:use-module (ice-9 hash-table)
   #:use-module (ice-9 textual-ports)
   #:export (get-input-filepath
+	    cons+
 	    +input-dir+
 	    +sep+
 	    cache
 	    divisors
 	    hash-copy
 	    port->lines
+	    print-char-array
 	    print-table
 	    table-size))
 
@@ -19,6 +21,9 @@
 				    (dirname (current-filename)))
 				   +sep+
 				   "inputs"))
+
+(define (cons+ a b)
+  (cons (+ (car a) (car b)) (+ (cdr a) (cdr b))))
 
 
 (define (get-input-filepath filename)
@@ -67,3 +72,11 @@
   (let ((copy (make-hash-table)))
     (hash-for-each (λ (k v) (hash-set! copy k v)) table)
     copy))
+
+
+(define (print-char-array grid)
+  (format #t "~a~%" 
+	  (string-join (map list->string (array->list grid)) "\n")))
+
+
+
